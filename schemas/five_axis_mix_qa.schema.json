@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelyvo.life/schemas/five_axis_mix_qa.schema.json",
+  "title": "KELYVO 5-Axis Studio Mix QA & Temporal Ground Truth",
+  "description": "Structured evaluation schema for generative music RLHF, DPO preference modeling, and studio audio ground truth.",
+  "type": "object",
+  "required": ["sample_id", "musical_metadata", "mix_qa_scorecard", "temporal_sections", "qa_governance"],
+  "properties": {
+    "sample_id": { "type": "string", "pattern": "^KLY-[A-Z]{3}-[0-9]{3,}$" },
+    "audio_specs": {
+      "type": "object",
+      "properties": {
+        "sample_rate_hz": { "type": "integer", "enum": [44100, 48000, 96000] },
+        "bit_depth": { "type": "integer", "enum": [16, 24, 32] },
+        "channels": { "type": "string", "enum": ["mono", "stereo"] },
+        "duration_sec": { "type": "number", "minimum": 0 }
+      }
+    },
+    "musical_metadata": {
+      "type": "object",
+      "required": ["bpm", "key", "mode", "meter"],
+      "properties": {
+        "bpm": { "type": "number", "minimum": 20, "maximum": 300 },
+        "key": { "type": "string" },
+        "mode": { "type": "string" },
+        "meter": { "type": "string" },
+        "primary_genre": { "type": "string" },
+        "sub_genres": { "type": "array", "items": { "type": "string" } },
+        "primary_moods": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "mix_qa_scorecard": {
+      "type": "object",
+      "required": [
+        "mix_clarity",
+        "frequency_balance",
+        "harmonic_rhythmic_coherence",
+        "prompt_arrangement_adherence",
+        "dynamic_realism"
+      ],
+      "properties": {
+        "mix_clarity": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "frequency_balance": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "harmonic_rhythmic_coherence": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "prompt_arrangement_adherence": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "dynamic_realism": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "composite_mean": { "type": "number", "minimum": 1, "maximum": 5 },
+        "artifact_flags": { "type": "array", "items": { "type": "string" } },
+        "engineer_rationale": { "type": "string" }
+      }
+    },
+    "temporal_sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["label", "start_sec", "end_sec", "active_instruments"],
+        "properties": {
+          "label": { "type": "string" },
+          "start_sec": { "type": "number", "minimum": 0 },
+          "end_sec": { "type": "number", "minimum": 0 },
+          "energy_level": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "mood_arc": { "type": "string" },
+          "active_instruments": { "type": "array", "items": { "type": "string" } },
+          "drum_rhythm_pattern": { "type": "string" },
+          "sync_edit_point_note": { "type": "string" }
+        }
+      }
+    },
+    "qa_governance": {
+      "type": "object",
+      "required": ["workflow", "calibrated_agreement"],
+      "properties": {
+        "workflow": { "type": "string", "const": "maker_checker_2stage" },
+        "calibrated_agreement": { "type": "string" },
+        "blind_audit_sample_rate": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}
